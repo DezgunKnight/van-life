@@ -52,6 +52,8 @@ export function Vans() {
 
   const [vans, setVans] = useState([])
 
+  const [loading, setLoading] = useState(false)
+
   const displayedVans = typeFilter ? vans.filter(van => van.type.toLowerCase() === typeFilter.toLowerCase()) : vans
 
 
@@ -63,8 +65,10 @@ export function Vans() {
 
   useEffect(() => {
     async function loadVans() {
+      setLoading(true)
       const data = await getVans()
       setVans(data)
+      setLoading(false)
     }
 
     loadVans()
@@ -85,6 +89,10 @@ export function Vans() {
               </Link>
             </div>
           ))
+
+          if (loading) {
+            return <h1>Loading...</h1>
+          }
   
           
   return (
