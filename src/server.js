@@ -1,4 +1,4 @@
-import { createServer, Model } from "miragejs"
+import { createServer, Model, Response } from "miragejs"
 
 createServer({
     models: {
@@ -16,21 +16,26 @@ createServer({
 
     routes() {
         this.namespace = "api"
-
-        this.get("/vans", (schema) => {
-            return schema.vans.all()
-        })
+        this.logging = false
+        this.timing = 2000
 
         this.get("/vans", (schema, request) => {
             return new Response(400, {}, {error: "Error fetching data"})
+            // return schema.vans.all()
         })
-        
-        // this.get("/vans/:id", (schema, request) => {
-        //     const id = request.params.id
-        //     return schema.vans.find(id)
-        // })
 
-        this.get("/host/vans", (schema, request) => {
+        // this.get("/vans", (schema, request) => {
+        //     return new Response(400, {}, {error: "Error fetching data"})
+        // })
+        
+        this.get("/vans/:id", (schema, request) => {
+            const id = request.params.id
+            return schema.vans.find(id)
+        })
+
+        // removed request from below line because we don't need it in this case i guess 
+
+        this.get("/host/vans", (schema) => {
             return schema.vans.where({ hostId: "123" })
         })
 

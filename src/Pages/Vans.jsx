@@ -53,12 +53,14 @@ export function Vans() {
   const [vans, setVans] = useState([])
 
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
 
   const displayedVans = typeFilter ? vans.filter(van => van.type.toLowerCase() === typeFilter.toLowerCase()) : vans
 
 
 
-  const vanTypes = [... new Set(vans.map(van => van.type))]
+  // const vanTypes = [... new Set(vans.map(van => van.type))]
+  const vanTypes = Array.isArray(vans) ? [...new Set(vans.map(van => van.type))] : []
   
 
 
@@ -66,13 +68,24 @@ export function Vans() {
   useEffect(() => {
     async function loadVans() {
       setLoading(true)
-      const data = await getVans()
-      setVans(data)
-      setLoading(false)
+      try {
+        const data = await getVans()
+        setVans(data)
+      } catch (err) {
+
+        console.log("there was an error")
+        console.log(err)
+
+      } finally {
+        setLoading(false)
+      }
+      
     }
 
     loadVans()
   }, [])
+
+  
 
   const vanElements = displayedVans.map(van => (
             <div key={van.id} className="van-tile">
@@ -92,6 +105,10 @@ export function Vans() {
 
           if (loading) {
             return <h1>Loading...</h1>
+          }
+
+          if (error) {
+            return <h1>There was an error: {error.message}</h1> // 3. Show fallback UI
           }
   
           
